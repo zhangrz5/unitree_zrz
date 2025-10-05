@@ -1,0 +1,22 @@
+running egg_info
+writing ../../../build/b2_telep_ctrl_keyboard/b2_telep_ctrl_keyboard.egg-info/PKG-INFO
+writing dependency_links to ../../../build/b2_telep_ctrl_keyboard/b2_telep_ctrl_keyboard.egg-info/dependency_links.txt
+writing entry points to ../../../build/b2_telep_ctrl_keyboard/b2_telep_ctrl_keyboard.egg-info/entry_points.txt
+writing requirements to ../../../build/b2_telep_ctrl_keyboard/b2_telep_ctrl_keyboard.egg-info/requires.txt
+writing top-level names to ../../../build/b2_telep_ctrl_keyboard/b2_telep_ctrl_keyboard.egg-info/top_level.txt
+reading manifest file '../../../build/b2_telep_ctrl_keyboard/b2_telep_ctrl_keyboard.egg-info/SOURCES.txt'
+writing manifest file '../../../build/b2_telep_ctrl_keyboard/b2_telep_ctrl_keyboard.egg-info/SOURCES.txt'
+running build
+running build_py
+copying b2_telep_ctrl_keyboard/b2_telep_ctrl_keyboard.py -> /home/ruizhi/zrz/build/b2_telep_ctrl_keyboard/build/lib/b2_telep_ctrl_keyboard
+running install
+running install_lib
+copying /home/ruizhi/zrz/build/b2_telep_ctrl_keyboard/build/lib/b2_telep_ctrl_keyboard/b2_telep_ctrl_keyboard.py -> /home/ruizhi/zrz/install/b2_telep_ctrl_keyboard/lib/python3.10/site-packages/b2_telep_ctrl_keyboard
+byte-compiling /home/ruizhi/zrz/install/b2_telep_ctrl_keyboard/lib/python3.10/site-packages/b2_telep_ctrl_keyboard/b2_telep_ctrl_keyboard.py to b2_telep_ctrl_keyboard.cpython-310.pyc
+running install_data
+running install_egg_info
+removing '/home/ruizhi/zrz/install/b2_telep_ctrl_keyboard/lib/python3.10/site-packages/b2_telep_ctrl_keyboard-0.0.0-py3.10.egg-info' (and everything under it)
+Copying ../../../build/b2_telep_ctrl_keyboard/b2_telep_ctrl_keyboard.egg-info to /home/ruizhi/zrz/install/b2_telep_ctrl_keyboard/lib/python3.10/site-packages/b2_telep_ctrl_keyboard-0.0.0-py3.10.egg-info
+running install_scripts
+Installing b2_telep_ctrl_keyboard script to /home/ruizhi/zrz/install/b2_telep_ctrl_keyboard/lib/b2_telep_ctrl_keyboard
+writing list of installed files to '/home/ruizhi/zrz/build/b2_telep_ctrl_keyboard/install.log'

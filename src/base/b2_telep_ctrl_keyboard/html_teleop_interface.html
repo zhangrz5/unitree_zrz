@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>机器狗控制界面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
+        .control-panel {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 400px;
+            margin: 20px auto;
+        }
+        .special-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .speed-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        button {
+            padding: 15px 20px;
+            font-size: 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .status-box {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            text-align: left;
+        }
+        .title {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        .instructions {
+            margin-top: 20px;
+            text-align: left;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="title">机器狗Web控制界面</div>
+    
+    <div class="status-box">
+        <div>当前状态: <span id="status">就绪</span></div>
+        <div>当前指令: <span id="current-command">无</span></div>
+        <div>速度: <span id="speed">0.6</span>, 转向: <span id="turn">0.6</span></div>
+    </div>
+    
+    <!-- 移动控制按钮 -->
+    <div class="control-panel">
+        <div></div>
+        <button id="btn-forward" onmousedown="sendCommand('w')" onmouseup="stopMovement()">前进 (W)</button>
+        <div></div>
+        <button id="btn-left" onmousedown="sendCommand('a')" onmouseup="stopMovement()">左移 (A)</button>
+        <button id="btn-stop" onclick="sendCommand('p')">停止 (P)</button>
+        <button id="btn-right" onmousedown="sendCommand('d')" onmouseup="stopMovement()">右移 (D)</button>
+        <div></div>
+        <button id="btn-backward" onmousedown="sendCommand('s')" onmouseup="stopMovement()">后退 (S)</button>
+        <div></div>
+    </div>
+    
+    <!-- 旋转控制按钮 -->
+    <div class="control-panel">
+        <div></div>
+        <div></div>
+        <div></div>
+        <button id="btn-rotate-left" onmousedown="sendCommand('q')" onmouseup="stopMovement()">左转 (Q)</button>
+        <div></div>
+        <button id="btn-rotate-right" onmousedown="sendCommand('e')" onmouseup="stopMovement()">右转 (E)</button>
+        <div></div>
+        <div></div>
+        <div></div>
+    </div>
+    
+    <!-- 特殊动作按钮 -->
+    <div class="special-actions">
+        <button id="btn-standup" onclick="sendCommand('o')">站立 (O)</button>
+        <button id="btn-standdown" onclick="sendCommand('i')">趴下 (I)</button>
+        <button id="btn-balancestand" onclick="sendCommand('l')">平衡站立 (L)</button>
+    </div>
+    
+    <!-- 速度控制按钮 -->
+    <div class="speed-controls">
+        <button id="btn-speed-up" onclick="adjustSpeed(1.1, 1.1)">加速 (R)</button>
+        <button id="btn-speed-down" onclick="adjustSpeed(0.9, 0.9)">减速 (T)</button>
+    </div>
+    
+    <div class="instructions">
+        <h3>使用说明:</h3>
+        <ul>
+            <li>点击方向按钮控制机器狗移动，松开按钮停止移动</li>
+            <li>使用特殊动作按钮执行站立、趴下等操作</li>
+            <li>调整速度按钮可以增加或减少移动速度</li>
+            <li>注意：此界面需要通过中间服务（如rosbridge）与ROS 2节点通信</li>
+        </ul>
+    </div>
+    
+    <script>
+        // 机器人运动API ID常量
+        const ROBOT_SPORT_API_IDS = {
+            "DAMP": 1001,
+            "BALANCESTAND": 1002,
+            "STOPMOVE": 1003,
+            "STANDUP": 1004,
+            "STANDDOWN": 1005,
+            "RECOVERYSTAND": 1006,
+            "MOVE": 1008,
+            "SWITCHGAIT": 1011,
+            "BODYHEIGHT": 1013,
+            "SPEEDLEVEL": 1015,
+            "TRAJECTORYFOLLOW": 1018,
+            "CONTINUOUSGAIT": 1019,
+            "MOVETOPOS": 1036,
+            "SWITCHMOVEMODE": 1038,
+            "VISIONWALK": 1101,
+            "HANDSTAND": 1039,
+            "AUTORECOVERY_SET": 1040,
+            "FREEWALK": 1045,
+            "CLASSICWALK": 1049,
+            "FASTWALK": 1050,
+            "FREEEULER": 1051
+        };
+        
+        // 移动绑定
+        const moveBindings = {
+            'w': {x: 1.0, y: 0.0, z: 0.0, status: 0.0},
+            'a': {x: 0.0, y: 1.0, z: 0.0, status: 0.0},
+            's': {x: -1.0, y: 0.0, z: 0.0, status: 0.0},
+            'd': {x: 0.0, y: -1.0, z: 0.0, status: 0.0},
+            'q': {x: 0.0, y: 0.0, z: 1.0, status: 0.0},
+            'e': {x: 0.0, y: 0.0, z: -1.0, status: 0.0}
+        };
+        
+        // 运动模式
+        const sportMode = {
+            'p': ROBOT_SPORT_API_IDS["STOPMOVE"],
+            'o': ROBOT_SPORT_API_IDS["STANDUP"],
+            'i': ROBOT_SPORT_API_IDS["STANDDOWN"],
+            'l': ROBOT_SPORT_API_IDS["BALANCESTAND"]
+        };
+        
+        // 初始化参数
+        let speed = 0.6;
+        let turn = 0.6;
+        let isConnected = false;
+        let ws = null;
+        
+        // 更新状态显示
+        function updateStatus(status, command = null) {
+            document.getElementById('status').textContent = status;
+            if (command) {
+                document.getElementById('current-command').textContent = command;
+            }
+            document.getElementById('speed').textContent = speed.toFixed(2);
+            document.getElementById('turn').textContent = turn.toFixed(2);
+        }
+        
+        // 调整速度
+        function adjustSpeed(speedFactor, turnFactor) {
+            speed *= speedFactor;
+            turn *= turnFactor;
+            updateStatus('速度已调整');
+        }
+        
+        // 发送命令
+        function sendCommand(key) {
+            let api_id = ROBOT_SPORT_API_IDS["MOVE"];
+            let x = 0.0, y = 0.0, z = 0.0;
+            let commandText = '';
+            
+            if (key in moveBindings) {
+                x = moveBindings[key].x * speed * 2; // 增加乘数来增加移动幅度
+                y = moveBindings[key].y * speed * 2;
+                z = moveBindings[key].z * turn * 2;
+                commandText = getCommandText(key);
+            } else if (key in sportMode) {
+                api_id = sportMode[key];
+                commandText = getSportModeText(key);
+            }
+            
+            const requestData = {
+                api_id: api_id,
+                parameters: {
+                    x: x,
+                    y: y,
+                    z: z
+                }
+            };
+            
+            updateStatus('发送命令', commandText);
+            console.log('发送命令:', requestData);
+            
+            // 这里需要实现与ROS 2节点的通信
+            // 实际使用时需要通过rosbridge_suite或其他方式连接
+            publishRequest(requestData);
+        }
+        
+        // 停止移动
+        function stopMovement() {
+            const requestData = {
+                api_id: ROBOT_SPORT_API_IDS["BALANCESTAND"],
+                parameters: {
+                    x: 0.0,
+                    y: 0.0,
+                    z: 0.0
+                }
+            };
+            
+            updateStatus('停止移动');
+            console.log('停止移动:', requestData);
+            publishRequest(requestData);
+        }
+        
+        // 获取命令文本描述
+        function getCommandText(key) {
+            const descriptions = {
+                'w': '前进',
+                'a': '左移',
+                's': '后退',
+                'd': '右移',
+                'q': '左转',
+                'e': '右转'
+            };
+            return descriptions[key] || key;
+        }
+        
+        // 获取运动模式文本描述
+        function getSportModeText(key) {
+            const descriptions = {
+                'p': '停止移动',
+                'o': '站立',
+                'i': '趴下',
+                'l': '平衡站立'
+            };
+            return descriptions[key] || key;
+        }
+        
+        // 发布请求（需要根据实际通信方式实现）
+        function publishRequest(requestData) {
+            // 这里是一个占位函数，实际使用时需要实现与ROS 2的通信
+            // 例如使用rosbridge_websocket或其他方式
+            
+            // 示例：如果使用rosbridge_websocket
+            if (isConnected && ws && ws.readyState === WebSocket.OPEN) {
+                const rosMessage = {
+                    op: 'publish',
+                    topic: '/api/sport/request',
+                    msg: {
+                        header: {
+                            identity: {
+                                api_id: requestData.api_id
+                            }
+                        },
+                        parameter: JSON.stringify(requestData.parameters)
+                    }
+                };
+                ws.send(JSON.stringify(rosMessage));
+
+            } else {
+                console.warn('未连接到ROS桥接服务，命令无法发送');
+                // 也可以考虑使用其他方式，如HTTP请求
+            }
+        }
+        
+        // 尝试连接到rosbridge_websocket（如果可用）
+        function connectToRosBridge() {
+            // 默认rosbridge_websocket端口是9090
+            const rosBridgeUrl = 'ws://192.168.123.99:9090';
+            
+            try {
+                ws = new WebSocket(rosBridgeUrl);
+                
+                ws.onopen = function() {
+                    console.log('已连接到ROS桥接服务');
+                    isConnected = true;
+                    updateStatus('已连接到ROS');
+                };
+                
+                ws.onclose = function() {
+                    console.log('与ROS桥接服务的连接已关闭');
+                    isConnected = false;
+                    updateStatus('未连接到ROS');
+                };
+                
+                ws.onerror = function(error) {
+                    console.error('ROS桥接服务连接错误:', error);
+                    isConnected = false;
+                    updateStatus('连接错误');
+                };
+            } catch (error) {
+                console.error('无法创建WebSocket连接:', error);
+                updateStatus('未连接（请启动rosbridge）');
+            }
+        }
+        
+        // 页面加载时尝试连接ROS桥接
+        window.onload = function() {
+            updateStatus('就绪');
+            // 尝试连接到ROS桥接服务
+            connectToRosBridge();
+        };
+        
+        // 页面关闭时清理
+        window.onbeforeunload = function() {
+            if (ws) {
+                ws.close();
+            }
+        };
+    </script>
+</body>
+</html>

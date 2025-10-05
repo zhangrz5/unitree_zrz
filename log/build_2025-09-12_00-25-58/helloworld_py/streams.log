@@ -1,0 +1,37 @@
+[0.291s] Invoking command in '/home/ruizhi/zrz/src/helloworld/helloworld_py': PYTHONPATH=/home/ruizhi/zrz/build/helloworld_py/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/ruizhi/zrz/install/helloworld_py/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../build/helloworld_py build --build-base /home/ruizhi/zrz/build/helloworld_py/build install --record /home/ruizhi/zrz/build/helloworld_py/install.log --single-version-externally-managed install_data
+[0.392s] running egg_info
+[0.392s] creating ../../../build/helloworld_py/helloworld_py.egg-info
+[0.393s] writing ../../../build/helloworld_py/helloworld_py.egg-info/PKG-INFO
+[0.393s] writing dependency_links to ../../../build/helloworld_py/helloworld_py.egg-info/dependency_links.txt
+[0.393s] writing entry points to ../../../build/helloworld_py/helloworld_py.egg-info/entry_points.txt
+[0.393s] writing requirements to ../../../build/helloworld_py/helloworld_py.egg-info/requires.txt
+[0.393s] writing top-level names to ../../../build/helloworld_py/helloworld_py.egg-info/top_level.txt
+[0.393s] writing manifest file '../../../build/helloworld_py/helloworld_py.egg-info/SOURCES.txt'
+[0.394s] reading manifest file '../../../build/helloworld_py/helloworld_py.egg-info/SOURCES.txt'
+[0.394s] writing manifest file '../../../build/helloworld_py/helloworld_py.egg-info/SOURCES.txt'
+[0.394s] running build
+[0.394s] running build_py
+[0.394s] creating /home/ruizhi/zrz/build/helloworld_py/build
+[0.394s] creating /home/ruizhi/zrz/build/helloworld_py/build/lib
+[0.394s] creating /home/ruizhi/zrz/build/helloworld_py/build/lib/helloworld_py
+[0.394s] copying helloworld_py/hello.py -> /home/ruizhi/zrz/build/helloworld_py/build/lib/helloworld_py
+[0.394s] copying helloworld_py/__init__.py -> /home/ruizhi/zrz/build/helloworld_py/build/lib/helloworld_py
+[0.395s] running install
+[0.395s] running install_lib
+[0.395s] creating /home/ruizhi/zrz/install/helloworld_py/lib/python3.10/site-packages/helloworld_py
+[0.395s] copying /home/ruizhi/zrz/build/helloworld_py/build/lib/helloworld_py/hello.py -> /home/ruizhi/zrz/install/helloworld_py/lib/python3.10/site-packages/helloworld_py
+[0.395s] copying /home/ruizhi/zrz/build/helloworld_py/build/lib/helloworld_py/__init__.py -> /home/ruizhi/zrz/install/helloworld_py/lib/python3.10/site-packages/helloworld_py
+[0.395s] byte-compiling /home/ruizhi/zrz/install/helloworld_py/lib/python3.10/site-packages/helloworld_py/hello.py to hello.cpython-310.pyc
+[0.396s] byte-compiling /home/ruizhi/zrz/install/helloworld_py/lib/python3.10/site-packages/helloworld_py/__init__.py to __init__.cpython-310.pyc
+[0.396s] running install_data
+[0.396s] creating /home/ruizhi/zrz/install/helloworld_py/share/ament_index
+[0.396s] creating /home/ruizhi/zrz/install/helloworld_py/share/ament_index/resource_index
+[0.396s] creating /home/ruizhi/zrz/install/helloworld_py/share/ament_index/resource_index/packages
+[0.396s] copying resource/helloworld_py -> /home/ruizhi/zrz/install/helloworld_py/share/ament_index/resource_index/packages
+[0.396s] copying package.xml -> /home/ruizhi/zrz/install/helloworld_py/share/helloworld_py
+[0.396s] running install_egg_info
+[0.397s] Copying ../../../build/helloworld_py/helloworld_py.egg-info to /home/ruizhi/zrz/install/helloworld_py/lib/python3.10/site-packages/helloworld_py-0.0.0-py3.10.egg-info
+[0.397s] running install_scripts
+[0.407s] Installing hello script to /home/ruizhi/zrz/install/helloworld_py/lib/helloworld_py
+[0.407s] writing list of installed files to '/home/ruizhi/zrz/build/helloworld_py/install.log'
+[0.419s] Invoked command in '/home/ruizhi/zrz/src/helloworld/helloworld_py' returned '0': PYTHONPATH=/home/ruizhi/zrz/build/helloworld_py/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/ruizhi/zrz/install/helloworld_py/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../../build/helloworld_py build --build-base /home/ruizhi/zrz/build/helloworld_py/build install --record /home/ruizhi/zrz/build/helloworld_py/install.log --single-version-externally-managed install_data

@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B2机器狗智能控制中心</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .video-section {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .video-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .video-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .video-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #e74c3c;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.connected {
+            background: #27ae60;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            background: #2c3e50;
+            border-radius: 15px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-canvas {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-placeholder {
+            color: white;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        .video-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .video-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            background: #3498db;
+            color: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .video-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .video-btn.active {
+            background: #27ae60;
+        }
+
+        .control-section {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .status-panel {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .status-item {
+            text-align: center;
+        }
+
+        .status-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .status-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .detailed-status-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .detailed-status-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .status-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .status-card {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .status-card-title {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .status-card-content {
+            font-size: 0.8rem;
+            color: #333;
+        }
+
+        .control-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .movement-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .rotation-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .control-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .control-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .control-btn.pressed {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            transform: scale(0.95);
+        }
+
+        .special-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .special-btn {
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            color: #8b4513;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .special-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(252, 182, 159, 0.4);
+        }
+
+        .speed-controls {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .speed-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #2c3e50;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .speed-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .connection-panel {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .connection-status {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        .connect-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .connect-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .instructions {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .instructions h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .instructions ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .instructions li {
+            padding: 8px 0;
+            border-bottom: 1px solid #ecf0f1;
+            color: #555;
+        }
+
+        .instructions li:last-child {
+            border-bottom: none;
+        }
+
+        .instructions li::before {
+            content: "✓";
+            color: #27ae60;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+        }
+
+        .fps-counter {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+        }
+
+        .battery-progress {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .battery-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .battery-fill.low {
+            background: linear-gradient(90deg, #e74c3c, #c0392b);
+        }
+
+        .battery-fill.medium {
+            background: linear-gradient(90deg, #f39c12, #e67e22);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 B2机器狗智能控制中心</h1>
+            <p>先进的机器人遥控与监控系统</p>
+        </div>
+
+        <div class="main-grid">
+            <!-- 视频区域 -->
+            <div class="video-section">
+                <div class="video-header">
+                    <div class="video-title">🎥 前置摄像头实时画面</div>
+                    <div class="video-status">
+                        <div class="status-dot" id="videoStatusDot"></div>
+                        <span id="videoStatusText">未连接</span>
+                    </div>
+                </div>
+                
+                <div class="video-container">
+                    <canvas class="video-canvas" id="videoCanvas" width="720" height="480"></canvas>
+                    <div class="video-placeholder" id="videoPlaceholder">
+                        等待视频流连接...
+                    </div>
+                    <div class="fps-counter" id="fpsCounter">FPS: 0</div>
+                </div>
+                
+                <div class="video-controls">
+                    <button class="video-btn active" id="btn720p">720P</button>
+                    <button class="video-btn" id="btn360p">360P</button>
+                    <button class="video-btn" id="btn180p">180P</button>
+                    <button class="video-btn" id="btnSnapshot">📷 截图</button>
+                </div>
+            </div>
+
+            <!-- 控制区域 -->
+            <div class="control-section">
+                <div class="status-panel">
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <div class="status-label">连接状态</div>
+                            <div class="status-value" id="connectionStatus">未连接</div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-label">当前指令</div>
+                            <div class="status-value" id="currentCommand">待机</div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-label">电池电量</div>
+                            <div class="status-value" id="batteryLevel">--</div>
+                            <div class="battery-progress">
+                                <div class="battery-fill" id="batteryFill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-label">电池电压</div>
+                            <div class="status-value" id="batteryVoltage">--</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 详细状态面板 -->
+                <div class="detailed-status-panel">
+                    <div class="detailed-status-title">🤖 机器人详细状态</div>
+                    
+                    <div class="status-row">
+                        <div class="status-card">
+                            <div class="status-card-title">🔋 电池状态</div>
+                            <div class="status-card-content">
+                                电流: <span id="batteryCurrent">--</span>A<br>
+                                温度: <span id="batteryTemp">--</span>°C<br>
+                                循环: <span id="batteryCycle">--</span>次
+                            </div>
+                        </div>
+                        <div class="status-card">
+                            <div class="status-card-title">⚡ 系统电源</div>
+                            <div class="status-card-content">
+                                电压: <span id="systemVoltage">--</span>V<br>
+                                电流: <span id="systemCurrent">--</span>A<br>
+                                温度: <span id="systemTemp">--</span>°C
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="status-row">
+                        <div class="status-card">
+                            <div class="status-card-title">📐 机器人姿态</div>
+                            <div class="status-card-content">
+                                Roll: <span id="attitudeRoll">--</span>°<br>
+                                Pitch: <span id="attitudePitch">--</span>°<br>
+                                Yaw: <span id="attitudeYaw">--</span>°
+                            </div>
+                        </div>
+                        <div class="status-card">
+                            <div class="status-card-title">🦿 足部压力</div>
+                            <div class="status-card-content">
+                                前左: <span id="footFL">--</span><br>
+                                前右: <span id="footFR">--</span><br>
+                                后左: <span id="footRL">--</span> 后右: <span id="footRR">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-title">🎮 移动控制</div>
+                <div class="movement-controls">
+                    <div></div>
+                    <button class="control-btn" id="btn-forward" onmousedown="sendCommand('w')" onmouseup="stopMovement()">
+                        ⬆️<br>前进 (W)
+                    </button>
+                    <div></div>
+                    <button class="control-btn" id="btn-left" onmousedown="sendCommand('a')" onmouseup="stopMovement()">
+                        ⬅️<br>左移 (A)
+                    </button>
+                    <button class="control-btn" id="btn-stop" onclick="sendCommand('p')">
+                        ⏹️<br>停止 (P)
+                    </button>
+                    <button class="control-btn" id="btn-right" onmousedown="sendCommand('d')" onmouseup="stopMovement()">
+                        ➡️<br>右移 (D)
+                    </button>
+                    <div></div>
+                    <button class="control-btn" id="btn-backward" onmousedown="sendCommand('s')" onmouseup="stopMovement()">
+                        ⬇️<br>后退 (S)
+                    </button>
+                    <div></div>
+                </div>
+
+                <div class="control-title">🔄 旋转控制</div>
+                <div class="rotation-controls">
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                    <button class="control-btn" id="btn-rotate-left" onmousedown="sendCommand('q')" onmouseup="stopMovement()">
+                        ↺<br>左转 (Q)
+                    </button>
+                    <div></div>
+                    <button class="control-btn" id="btn-rotate-right" onmousedown="sendCommand('e')" onmouseup="stopMovement()">
+                        ↻<br>右转 (E)
+                    </button>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                </div>
+
+                <div class="control-title">⚡ 特殊动作</div>
+                <div class="special-actions">
+                    <button class="special-btn" onclick="sendCommand('o')">🦴 站立 (O)</button>
+                    <button class="special-btn" onclick="sendCommand('i')">😴 趴下 (I)</button>
+                    <button class="special-btn" onclick="sendCommand('l')">⚖️ 平衡站立 (L)</button>
+                    <button class="special-btn" onclick="emergencyStop()">🚨 紧急停止</button>
+                </div>
+
+                <div class="control-title">🚀 速度调节</div>
+                <div class="speed-controls">
+                    <button class="speed-btn" onclick="adjustSpeed(1.1, 1.1)">➕ 加速 (R)</button>
+                    <button class="speed-btn" onclick="adjustSpeed(0.9, 0.9)">➖ 减速 (T)</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="connection-panel">
+            <div class="connection-status" id="rosConnectionStatus">ROS连接状态: 未连接</div>
+            <button class="connect-btn" id="connectBtn" onclick="toggleConnection()">连接到机器人</button>
+        </div>
+
+        <div class="instructions">
+            <h3>📋 使用说明</h3>
+            <ul>
+                <li>点击"连接到机器人"按钮建立ROS连接</li>
+                <li>使用方向控制按钮或键盘WASD控制机器人移动</li>
+                <li>QE键控制机器人左右旋转</li>
+                <li>特殊动作按钮可执行站立、趴下等操作</li>
+                <li>实时查看前置摄像头画面，支持多种分辨率</li>
+                <li>速度调节按钮可动态调整移动和转向速度</li>
+                <li>紧急停止按钮可立即停止所有动作</li>
+                <li>实时监控电池电量、系统状态和机器人姿态</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // 机器人运动API ID常量
+        const ROBOT_SPORT_API_IDS = {
+            "DAMP": 1001,
+            "BALANCESTAND": 1002,
+            "STOPMOVE": 1003,
+            "STANDUP": 1004,
+            "STANDDOWN": 1005,
+            "RECOVERYSTAND": 1006,
+            "MOVE": 1008,
+            "SWITCHGAIT": 1011,
+            "BODYHEIGHT": 1013,
+            "SPEEDLEVEL": 1015,
+            "TRAJECTORYFOLLOW": 1018,
+            "CONTINUOUSGAIT": 1019,
+            "MOVETOPOS": 1036,
+            "SWITCHMOVEMODE": 1038,
+            "VISIONWALK": 1101,
+            "HANDSTAND": 1039,
+            "AUTORECOVERY_SET": 1040,
+            "FREEWALK": 1045,
+            "CLASSICWALK": 1049,
+            "FASTWALK": 1050,
+            "FREEEULER": 1051
+        };
+        
+        // 移动绑定
+        const moveBindings = {
+            'w': {x: 1.0, y: 0.0, z: 0.0, status: 0.0},
+            'a': {x: 0.0, y: 1.0, z: 0.0, status: 0.0},
+            's': {x: -1.0, y: 0.0, z: 0.0, status: 0.0},
+            'd': {x: 0.0, y: -1.0, z: 0.0, status: 0.0},
+            'q': {x: 0.0, y: 0.0, z: 1.0, status: 0.0},
+            'e': {x: 0.0, y: 0.0, z: -1.0, status: 0.0}
+        };
+        
+        // 运动模式
+        const sportMode = {
+            'p': ROBOT_SPORT_API_IDS["STOPMOVE"],
+            'o': ROBOT_SPORT_API_IDS["STANDUP"],
+            'i': ROBOT_SPORT_API_IDS["STANDDOWN"],
+            'l': ROBOT_SPORT_API_IDS["BALANCESTAND"]
+        };
+        
+        // 全局变量
+        let speed = 0.6;
+        let turn = 0.6;
+        let isConnected = false;
+        let ws = null;
+        let videoWs = null;
+        let isVideoConnected = false;
+        let currentVideoQuality = '720p';
+        let frameCount = 0;
+        let lastFpsTime = Date.now();
+        let canvas, ctx;
+        
+        // 初始化
+        window.onload = function() {
+            canvas = document.getElementById('videoCanvas');
+            ctx = canvas.getContext('2d');
+            updateStatus();
+            setupKeyboardControls();
+            setupVideoControls();
+        };
+        
+        // 键盘控制
+        function setupKeyboardControls() {
+            document.addEventListener('keydown', function(event) {
+                const key = event.key.toLowerCase();
+                if (key in moveBindings || key in sportMode) {
+                    event.preventDefault();
+                    sendCommand(key);
+                    highlightButton(key, true);
+                } else if (key === 'r') {
+                    adjustSpeed(1.1, 1.1);
+                } else if (key === 't') {
+                    adjustSpeed(0.9, 0.9);
+                }
+            });
+            
+            document.addEventListener('keyup', function(event) {
+                const key = event.key.toLowerCase();
+                if (key in moveBindings) {
+                    event.preventDefault();
+                    stopMovement();
+                    highlightButton(key, false);
+                }
+            });
+        }
+        
+        // 高亮按钮
+        function highlightButton(key, pressed) {
+            const buttonMap = {
+                'w': 'btn-forward',
+                'a': 'btn-left',
+                's': 'btn-backward',
+                'd': 'btn-right',
+                'q': 'btn-rotate-left',
+                'e': 'btn-rotate-right'
+            };
+            
+            const buttonId = buttonMap[key];
+            if (buttonId) {
+                const button = document.getElementById(buttonId);
+                if (button) {
+                    if (pressed) {
+                        button.classList.add('pressed');
+                    } else {
+                        button.classList.remove('pressed');
+                    }
+                }
+            }
+        }
+        
+        // 视频控制设置
+        function setupVideoControls() {
+            document.getElementById('btn720p').onclick = () => switchVideoQuality('720p');
+            document.getElementById('btn360p').onclick = () => switchVideoQuality('360p');
+            document.getElementById('btn180p').onclick = () => switchVideoQuality('180p');
+            document.getElementById('btnSnapshot').onclick = takeSnapshot;
+        }
+        
+        // 切换视频质量
+        function switchVideoQuality(quality) {
+            currentVideoQuality = quality;
+            document.querySelectorAll('.video-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`btn${quality}`).classList.add('active');
+            
+            // 根据质量调整canvas尺寸
+            switch(quality) {
+                case '720p':
+                    canvas.width = 720;
+                    canvas.height = 480;
+                    break;
+                case '360p':
+                    canvas.width = 360;
+                    canvas.height = 240;
+                    break;
+                case '180p':
+                    canvas.width = 180;
+                    canvas.height = 120;
+                    break;
+            }
+        }
+        
+        // 截图功能
+        function takeSnapshot() {
+            const link = document.createElement('a');
+            link.download = `robot_snapshot_${new Date().getTime()}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+        
+        // 更新状态显示
+        function updateStatus() {
+            document.getElementById('connectionStatus').textContent = isConnected ? '已连接' : '未连接';
+            document.getElementById('rosConnectionStatus').textContent = 
+                `ROS连接状态: ${isConnected ? '已连接' : '未连接'}`;
+            document.getElementById('connectBtn').textContent = 
+                isConnected ? '断开连接' : '连接到机器人';
+                
+            // 更新视频状态
+            const videoStatusDot = document.getElementById('videoStatusDot');
+            const videoStatusText = document.getElementById('videoStatusText');
+            if (isVideoConnected) {
+                videoStatusDot.classList.add('connected');
+                videoStatusText.textContent = '已连接';
+                document.getElementById('videoPlaceholder').style.display = 'none';
+            } else {
+                videoStatusDot.classList.remove('connected');
+                videoStatusText.textContent = '未连接';
+                document.getElementById('videoPlaceholder').style.display = 'block';
+            }
+        }
+        
+        // 更新机器人状态显示
+        function updateRobotStatus(robotState) {
+            if (!robotState) return;
+            
+            const battery = robotState.battery;
+            const system = robotState.system;
+            const attitude = robotState.attitude;
+            const footForce = robotState.foot_force;
+            
+            // 更新电池信息
+            if (battery) {
+                document.getElementById('batteryLevel').textContent = `${battery.soc}%`;
+                document.getElementById('batteryVoltage').textContent = `${battery.voltage}V`;
+                document.getElementById('batteryCurrent').textContent = battery.current.toFixed(2);
+                document.getElementById('batteryTemp').textContent = battery.temperature;
+                document.getElementById('batteryCycle').textContent = battery.cycle;
+                
+                // 更新电池进度条
+                const batteryFill = document.getElementById('batteryFill');
+                batteryFill.style.width = `${battery.soc}%`;
+                
+                // 根据电量设置颜色
+                batteryFill.className = 'battery-fill';
+                if (battery.soc < 20) {
+                    batteryFill.classList.add('low');
+                } else if (battery.soc < 50) {
+                    batteryFill.classList.add('medium');
+                }
+            }
+            
+            // 更新系统信息
+            if (system) {
+                document.getElementById('systemVoltage').textContent = system.power_voltage;
+                document.getElementById('systemCurrent').textContent = system.power_current;
+                document.getElementById('systemTemp').textContent = `${system.temp_ntc1}/${system.temp_ntc2}`;
+            }
+            
+            // 更新姿态信息
+            if (attitude) {
+                document.getElementById('attitudeRoll').textContent = attitude.roll;
+                document.getElementById('attitudePitch').textContent = attitude.pitch;
+                document.getElementById('attitudeYaw').textContent = attitude.yaw;
+            }
+            
+            // 更新足部压力
+            if (footForce) {
+                document.getElementById('footFL').textContent = footForce.fl;
+                document.getElementById('footFR').textContent = footForce.fr;
+                document.getElementById('footRL').textContent = footForce.rl;
+                document.getElementById('footRR').textContent = footForce.rr;
+            }
+        }
+        
+        // 调整速度
+        function adjustSpeed(speedFactor, turnFactor) {
+            speed = Math.max(0.1, Math.min(2.0, speed * speedFactor));
+            turn = Math.max(0.1, Math.min(2.0, turn * turnFactor));
+            updateCurrentCommand('速度已调整');
+        }
+        
+        // 更新当前指令显示
+        function updateCurrentCommand(command) {
+            document.getElementById('currentCommand').textContent = command;
+            setTimeout(() => {
+                if (document.getElementById('currentCommand').textContent === command) {
+                    document.getElementById('currentCommand').textContent = '待机';
+                }
+            }, 2000);
+        }
+        
+        // 发送命令
+        function sendCommand(key) {
+            if (!isConnected) {
+                alert('请先连接到机器人！');
+                return;
+            }
+            
+            let api_id = ROBOT_SPORT_API_IDS["MOVE"];
+            let x = 0.0, y = 0.0, z = 0.0;
+            let commandText = '';
+            
+            if (key in moveBindings) {
+                x = moveBindings[key].x * speed * 2;
+                y = moveBindings[key].y * speed * 2;
+                z = moveBindings[key].z * turn * 2;
+                commandText = getCommandText(key);
+            } else if (key in sportMode) {
+                api_id = sportMode[key];
+                commandText = getSportModeText(key);
+            }
+            
+            const requestData = {
+                api_id: api_id,
+                parameters: {
+                    x: x,
+                    y: y,
+                    z: z
+                }
+            };
+            
+            updateCurrentCommand(commandText);
+            console.log('发送命令:', requestData);
+            publishRequest(requestData);
+        }
+        
+        // 停止移动
+        function stopMovement() {
+            if (!isConnected) return;
+            
+            const requestData = {
+                api_id: ROBOT_SPORT_API_IDS["BALANCESTAND"],
+                parameters: {
+                    x: 0.0,
+                    y: 0.0,
+                    z: 0.0
+                }
+            };
+            
+            publishRequest(requestData);
+        }
+        
+        // 紧急停止
+        function emergencyStop() {
+            if (!isConnected) return;
+            
+            const requestData = {
+                api_id: ROBOT_SPORT_API_IDS["STOPMOVE"],
+                parameters: {
+                    x: 0.0,
+                    y: 0.0,
+                    z: 0.0
+                }
+            };
+            
+            publishRequest(requestData);
+            updateCurrentCommand('紧急停止');
+        }
+        
+        // 获取命令文本描述
+        function getCommandText(key) {
+            const descriptions = {
+                'w': '前进',
+                'a': '左移',
+                's': '后退',
+                'd': '右移',
+                'q': '左转',
+                'e': '右转'
+            };
+            return descriptions[key] || key;
+        }
+        
+        // 获取运动模式文本描述
+        function getSportModeText(key) {
+            const descriptions = {
+                'p': '停止移动',
+                'o': '站立',
+                'i': '趴下',
+                'l': '平衡站立'
+            };
+            return descriptions[key] || key;
+        }
+        
+        // 发布请求到Python服务器
+        function publishRequest(requestData) {
+            if (isConnected && ws && ws.readyState === WebSocket.OPEN) {
+                const message = {
+                    type: 'sport_command',
+                    api_id: requestData.api_id,
+                    parameters: requestData.parameters
+                };
+                ws.send(JSON.stringify(message));
+            } else {
+                console.warn('未连接到Python WebSocket服务器，命令无法发送');
+            }
+        }
+        
+        // 连接切换
+        function toggleConnection() {
+            if (isConnected) {
+                disconnect();
+            } else {
+                connect();
+            }
+        }
+        
+        // 连接到Python WebSocket服务器
+        function connect() {
+            const wsUrl = 'ws://192.168.123.99:8765';
+            
+            try {
+                ws = new WebSocket(wsUrl);
+                
+                ws.onopen = function() {
+                    console.log('已连接到Python WebSocket服务器');
+                    isConnected = true;
+                    updateStatus();
+                };
+                
+                ws.onmessage = function(event) {
+                    try {
+                        const data = JSON.parse(event.data);
+                        if (data.type === 'video_data') {
+                            handleVideoData(data.data);
+                        } else if (data.type === 'robot_state') {
+                            updateRobotStatus(data.data);
+                        }
+                    } catch (error) {
+                        console.error('解析消息错误:', error);
+                    }
+                };
+                
+                ws.onclose = function() {
+                    console.log('与Python WebSocket服务器的连接已关闭');
+                    isConnected = false;
+                    isVideoConnected = false;
+                    updateStatus();
+                };
+                
+                ws.onerror = function(error) {
+                    console.error('WebSocket连接错误:', error);
+                    isConnected = false;
+                    updateStatus();
+                    alert('连接失败，请检查Python WebSocket服务器是否启动');
+                };
+            } catch (error) {
+                console.error('无法创建WebSocket连接:', error);
+                alert('连接失败，请检查网络连接');
+            }
+        }
+        
+        // 断开连接
+        function disconnect() {
+            if (ws) {
+                ws.close();
+            }
+            isConnected = false;
+            isVideoConnected = false;
+            updateStatus();
+        }
+        
+        // 处理视频数据
+        function handleVideoData(videoMsg) {
+            if (!videoMsg) return;
+            
+            let videoData;
+            switch(currentVideoQuality) {
+                case '720p':
+                    videoData = videoMsg.video720p;
+                    break;
+                case '360p':
+                    videoData = videoMsg.video360p;
+                    break;
+                case '180p':
+                    videoData = videoMsg.video180p;
+                    break;
+                default:
+                    videoData = videoMsg.video720p;
+            }
+            
+            if (videoData && videoData.length > 0) {
+                // 检查是否有有效数据（不全为0）
+                const hasValidData = videoData.some(byte => byte !== 0);
+                if (hasValidData) {
+                    if (!isVideoConnected) {
+                        isVideoConnected = true;
+                        updateStatus();
+                    }
+                    renderVideoFrame(videoData);
+                    updateFPS();
+                }
+            }
+        }
+        
+        // 渲染视频帧
+        function renderVideoFrame(videoData) {
+            try {
+                console.log('收到视频数据，长度:', videoData.length);
+                
+                // 检查数据是否为JPEG格式（以0xFF, 0xD8开头）
+                if (videoData.length < 2) {
+                    console.error('视频数据太短');
+                    return;
+                }
+                
+                // 创建Uint8Array
+                const uint8Array = new Uint8Array(videoData);
+                console.log('前几个字节:', Array.from(uint8Array.slice(0, 10)).map(b => '0x' + b.toString(16).padStart(2, '0')).join(' '));
+                
+                // 尝试多种MIME类型
+                const mimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+                let currentMimeIndex = 0;
+                
+                function tryNextMimeType() {
+                    if (currentMimeIndex >= mimeTypes.length) {
+                        console.error('所有MIME类型都尝试失败');
+                        // 尝试base64方式
+                        tryBase64Approach();
+                        return;
+                    }
+                    
+                    const mimeType = mimeTypes[currentMimeIndex];
+                    console.log('尝试MIME类型:', mimeType);
+                    
+                    const blob = new Blob([uint8Array], {type: mimeType});
+                    const url = URL.createObjectURL(blob);
+                    
+                    const img = new Image();
+                    img.onload = function() {
+                        console.log('图像加载成功，尺寸:', img.width, 'x', img.height);
+                        // 清除画布
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        // 绘制图像，保持宽高比
+                        const aspectRatio = img.width / img.height;
+                        const canvasAspectRatio = canvas.width / canvas.height;
+                        
+                        let drawWidth, drawHeight, drawX, drawY;
+                        
+                        if (aspectRatio > canvasAspectRatio) {
+                            drawWidth = canvas.width;
+                            drawHeight = canvas.width / aspectRatio;
+                            drawX = 0;
+                            drawY = (canvas.height - drawHeight) / 2;
+                        } else {
+                            drawWidth = canvas.height * aspectRatio;
+                            drawHeight = canvas.height;
+                            drawX = (canvas.width - drawWidth) / 2;
+                            drawY = 0;
+                        }
+                        
+                        ctx.drawImage(img, drawX, drawY, drawWidth, drawHeight);
+                        URL.revokeObjectURL(url);
+                    };
+                    img.onerror = function() {
+                        console.error('图像加载失败，MIME类型:', mimeType);
+                        URL.revokeObjectURL(url);
+                        currentMimeIndex++;
+                        tryNextMimeType();
+                    };
+                    img.src = url;
+                }
+                
+                function tryBase64Approach() {
+                    console.log('尝试base64方式');
+                    // 转换为base64
+                    let binary = '';
+                    for (let i = 0; i < uint8Array.length; i++) {
+                        binary += String.fromCharCode(uint8Array[i]);
+                    }
+                    const base64 = btoa(binary);
+                    
+                    const img = new Image();
+                    img.onload = function() {
+                        console.log('base64图像加载成功');
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    };
+                    img.onerror = function() {
+                        console.error('base64图像加载也失败');
+                        // 显示原始数据信息
+                        displayDataInfo(videoData);
+                    };
+                    img.src = 'data:image/jpeg;base64,' + base64;
+                }
+                
+                // 开始尝试
+                tryNextMimeType();
+                
+            } catch (error) {
+                console.error('渲染视频帧错误:', error);
+                displayDataInfo(videoData);
+            }
+        }
+        
+        // 显示数据信息用于调试
+        function displayDataInfo(videoData) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = 'white';
+            ctx.font = '16px Arial';
+            ctx.fillText(`数据长度: ${videoData.length} 字节`, 10, 30);
+            ctx.fillText(`前10字节: ${videoData.slice(0, 10).join(', ')}`, 10, 60);
+            ctx.fillText(`数据格式可能不是标准图像格式`, 10, 90);
+        }
+        
+        // 更新FPS显示
+        function updateFPS() {
+            frameCount++;
+            const now = Date.now();
+            if (now - lastFpsTime >= 1000) {
+                const fps = Math.round(frameCount * 1000 / (now - lastFpsTime));
+                document.getElementById('fpsCounter').textContent = `FPS: ${fps}`;
+                frameCount = 0;
+                lastFpsTime = now;
+            }
+        }
+        
+        // 页面关闭时清理
+        window.onbeforeunload = function() {
+            if (ws) {
+                ws.close();
+            }
+        };
+    </script>
+</body>
+</html>
