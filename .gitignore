@@ -1,0 +1,263 @@
+# ============================================
+# ROS2 项目 .gitignore
+# ============================================
+
+# -----------------
+# ROS2 构建输出
+# -----------------
+build/
+install/
+log/
+*.egg-info/
+
+# -----------------
+# Python
+# -----------------
+# 字节码
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# 虚拟环境
+venv/
+env/
+ENV/
+.venv/
+
+# Python 包
+*.egg
+*.egg-info/
+dist/
+build/
+*.whl
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*.ipynb
+
+# pyenv
+.python-version
+
+# -----------------
+# IDE 配置文件
+# -----------------
+# PyCharm / IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# -----------------
+# 系统文件
+# -----------------
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Linux
+*~
+.directory
+
+# -----------------
+# 日志文件
+# -----------------
+*.log
+*.out
+*.err
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# -----------------
+# 临时文件
+# -----------------
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.*.swp
+.*.swo
+
+# -----------------
+# 数据库文件
+# -----------------
+*.db
+*.sqlite
+*.sqlite3
+
+# -----------------
+# 配置和密钥（安全相关）
+# -----------------
+# 环境变量
+.env
+.env.local
+.env.*.local
+
+# 密钥和证书
+*.pem
+*.key
+*.crt
+*.cert
+id_rsa
+id_dsa
+*.pub
+
+# 密码和凭据
+*password*
+*secret*
+*credentials*
+config/secrets.yaml
+
+# -----------------
+# ROS 特定
+# -----------------
+# ROS 日志
+~/.ros/log/
+
+# colcon 构建
+colcon_build.sh
+colcon_test.sh
+
+# setup 脚本（自动生成）
+setup.sh
+setup.bash
+setup.zsh
+local_setup.sh
+local_setup.bash
+local_setup.zsh
+_local_setup_util_sh.py
+_local_setup_util_ps1.py
+
+# -----------------
+# 图像和视频（大文件）
+# -----------------
+# 如果有大的媒体文件，建议忽略
+# *.mp4
+# *.avi
+# *.mov
+# *.mkv
+# *.png
+# *.jpg
+# *.jpeg
+
+# -----------------
+# 备份文件
+# -----------------
+*.bak
+*.backup
+*.old
+*_backup
+*_old
+
+# -----------------
+# 压缩文件
+# -----------------
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+
+# -----------------
+# 编译输出
+# -----------------
+# C/C++
+*.o
+*.so
+*.a
+*.out
+*.exe
+*.dll
+*.dylib
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.cmake
+
+# -----------------
+# Node.js / npm（如果有前端）
+# -----------------
+node_modules/
+package-lock.json
+yarn.lock
+
+# -----------------
+# 测试和覆盖率
+# -----------------
+.tox/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+.hypothesis/
+
+# -----------------
+# 文档生成
+# -----------------
+docs/_build/
+site/
+*.pdf
+
+# -----------------
+# 特定于项目的文件
+# -----------------
+# 视频缓存
+*.cache
+video_cache/
+
+# 调试输出
+debug/
+debug_output/
+
+# 用户配置
+user_config.yaml
+local_config.yaml
+
+# -----------------
+# Git 相关
+# -----------------
+*.orig
+*.rej
+*.patch
+
+# -----------------
+# 其他
+# -----------------
+# CodeBuddy（可选，根据需要决定是否忽略）
+# .codebuddy/
+
+# 临时 HTML 测试文件（可选）
+# test.html
+# temp.html

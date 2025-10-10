@@ -1,3 +1,0 @@
-[console_scripts]
-b2_telep_ctrl_keyboard = b2_telep_ctrl_keyboard.b2_telep_ctrl_keyboard:main
-

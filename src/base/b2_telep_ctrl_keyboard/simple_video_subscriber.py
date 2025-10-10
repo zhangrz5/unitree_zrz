@@ -1,146 +1,181 @@
 #!/usr/bin/env python3
 """
-简单的视频订阅器，用于测试和调试
+简单的视频流测试工具，使用RTSP
 """
 
-import rclpy
-from rclpy.node import Node
-from unitree_go.msg import Go2FrontVideoData
 import cv2
 import numpy as np
 from flask import Flask, Response, render_template_string
 import threading
 import time
 
-class VideoSubscriber(Node):
+# 导入RTSP视频处理器
+from rtsp_video_handler import RtspVideoHandler
+
+# 视频源配置
+VIDEO_SOURCE = {
+    'type': 'rtsp',
+    'rtsp_url': 'rtsp://localhost:8554/stream'  # RTSP流URL
+}
+
+# Flask应用
+app = Flask(__name__)
+
+class VideoSubscriber:
+    """视频流处理器，使用RTSP"""
     def __init__(self):
-        super().__init__('video_subscriber')
-        
-        # 订阅视频流
-        self.subscription = self.create_subscription(
-            Go2FrontVideoData,
-            '/front_videohub/videostream',
-            self.video_callback,
-            10
-        )
-        
         self.latest_frame = None
         self.frame_count = 0
         self.last_time = time.time()
+        self.rtsp_handler = None
         
-        self.get_logger().info('视频订阅器已启动')
+        # 初始化RTSP视频源
+        self.initialize_rtsp_source()
+        
+    def initialize_rtsp_source(self):
+        """初始化RTSP视频源"""
+        # 初始化RTSP视频处理器
+        self.rtsp_handler = RtspVideoHandler(
+            rtsp_url=VIDEO_SOURCE['rtsp_url'],
+            fps=30,
+            buffer_size=10
+        )
+        
+        # 启动RTSP视频流线程
+        self.rtsp_thread = threading.Thread(target=self._rtsp_video_loop, daemon=True)
+        self.rtsp_thread.start()
+        print('RTSP视频流处理器已启动')
     
-    def video_callback(self, msg):
-        """视频数据回调"""
-        self.frame_count += 1
+    def _rtsp_video_loop(self):
+        """RTSP视频流循环，定期获取视频帧"""
+        # 启动RTSP处理器
+        self.rtsp_handler.start()
         
-        # 计算FPS
-        current_time = time.time()
-        if current_time - self.last_time >= 1.0:
-            fps = self.frame_count / (current_time - self.last_time)
-            self.get_logger().info(f'视频FPS: {fps:.2f}')
-            self.frame_count = 0
-            self.last_time = current_time
-        
-        # 处理720p视频数据
-        if msg.video720p and len(msg.video720p) > 0:
-            try:
-                # 将字节数组转换为numpy数组
-                video_data = np.array(msg.video720p, dtype=np.uint8)
-                
-                # 尝试解码JPEG图像
-                frame = cv2.imdecode(video_data, cv2.IMREAD_COLOR)
+        try:
+            while True:
+                # 获取最新的视频帧
+                frame = self.rtsp_handler.get_latest_frame()
                 
                 if frame is not None:
                     self.latest_frame = frame
-                    self.get_logger().info(f'收到视频帧: {frame.shape}')
-                else:
-                    self.get_logger().warn('无法解码视频帧')
                     
+                    # 计算FPS
+                    self.frame_count += 1
+                    current_time = time.time()
+                    if current_time - self.last_time >= 1.0:
+                        fps = self.frame_count / (current_time - self.last_time)
+                        print(f'RTSP视频FPS: {fps:.2f}')
+                        self.frame_count = 0
+                        self.last_time = current_time
+                
+                # 控制频率
+                time.sleep(1/30)  # 大约30FPS
+        except Exception as e:
+            print(f'RTSP视频循环错误: {e}')
+        finally:
+            self.rtsp_handler.stop()
+    
+    def get_latest_frame(self):
+        """获取最新的视频帧
+        
+        Returns:
+            numpy.ndarray: 最新的视频帧，None如果没有可用帧
+        """
+        return self.latest_frame.copy() if self.latest_frame is not None else None
+    
+    def shutdown(self):
+        """关闭视频处理器，清理资源"""
+        # 停止RTSP处理器
+        if hasattr(self, 'rtsp_handler') and self.rtsp_handler:
+            try:
+                self.rtsp_handler.stop()
+                print("RTSP视频处理器已停止")
             except Exception as e:
-                self.get_logger().error(f'处理视频数据错误: {e}')
-        else:
-            self.get_logger().warn('收到空的视频数据')
+                print(f'停止RTSP处理器时出错: {e}')
 
-# Flask应用用于显示视频
+def generate_video_feed():
+    """生成视频流"""
+    while True:
+        # 获取最新的视频帧
+        frame = video_subscriber.get_latest_frame()
+        
+        if frame is not None:
+            # 将OpenCV图像转换为JPEG
+            ret, buffer = cv2.imencode('.jpg', frame)
+            if ret:
+                frame_bytes = buffer.tobytes()
+                
+                # 使用MJPEG格式发送
+                yield (b'--frame\r\n' \
+                       b'Content-Type: image/jpeg\r\n\r\n' + frame_bytes + b'\r\n')
+        
+        # 控制帧率
+        time.sleep(1/30)
+
+# Flask应用
 app = Flask(__name__)
-video_node = None
 
 @app.route('/')
 def index():
+    """提供HTML页面"""
     return render_template_string('''
     <!DOCTYPE html>
-    <html>
+    <html lang="zh-CN">
     <head>
-        <title>B2机器狗视频流</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>机器人视频监控</title>
         <style>
-            body { font-family: Arial, sans-serif; text-align: center; padding: 20px; }
-            img { max-width: 100%; height: auto; border: 2px solid #333; }
-            .info { margin: 20px 0; padding: 10px; background: #f0f0f0; }
+            body {
+                font-family: Arial, sans-serif;
+                margin: 20px;
+                text-align: center;
+            }
+            h1 {
+                color: #333;
+            }
+            img {
+                max-width: 100%;
+                height: auto;
+                border: 1px solid #ddd;
+                margin-top: 20px;
+            }
+            .info {
+                margin-top: 20px;
+                padding: 10px;
+                background-color: #f0f0f0;
+                border-radius: 5px;
+            }
         </style>
     </head>
     <body>
-        <h1>🤖 B2机器狗前置摄像头</h1>
+        <h1>机器人视频监控</h1>
         <div class="info">
-            <p>实时视频流 - 刷新页面查看最新画面</p>
-            <p>Topic: /front_videohub/videostream</p>
+            <p>当前视频源: {{ video_source }}</p>
         </div>
-        <img src="/video_feed" alt="视频流">
-        <script>
-            // 每秒刷新图像
-            setInterval(function() {
-                document.querySelector('img').src = '/video_feed?' + new Date().getTime();
-            }, 1000);
-        </script>
+        <img src="/video_feed" alt="机器人视频">
     </body>
     </html>
-    ''')
+    ''', video_source=VIDEO_SOURCE['type'].upper())
 
 @app.route('/video_feed')
 def video_feed():
     """视频流端点"""
-    global video_node
-    
-    if video_node and video_node.latest_frame is not None:
-        # 将OpenCV图像编码为JPEG
-        ret, buffer = cv2.imencode('.jpg', video_node.latest_frame)
-        if ret:
-            return Response(buffer.tobytes(), mimetype='image/jpeg')
-    
-    # 返回占位图像
-    placeholder = np.zeros((480, 720, 3), dtype=np.uint8)
-    cv2.putText(placeholder, 'No Video Signal', (200, 240), 
-                cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 2)
-    ret, buffer = cv2.imencode('.jpg', placeholder)
-    return Response(buffer.tobytes(), mimetype='image/jpeg')
+    return Response(generate_video_feed(), 
+                    mimetype='multipart/x-mixed-replace; boundary=frame')
 
-def ros_thread():
-    """ROS节点运行线程"""
-    global video_node
-    rclpy.spin(video_node)
+# 创建视频订阅器
+video_subscriber = VideoSubscriber()
 
-def main():
-    global video_node
-    
-    # 初始化ROS2
-    rclpy.init()
-    video_node = VideoSubscriber()
-    
-    # 启动ROS节点线程
-    ros_thread_handle = threading.Thread(target=ros_thread, daemon=True)
-    ros_thread_handle.start()
-    
-    print("🚀 视频订阅器已启动")
-    print("📱 Web界面: http://localhost:5000")
-    print("⏹️  按Ctrl+C停止")
-    
+# 启动Flask服务器
+if __name__ == '__main__':
     try:
-        # 启动Flask应用
+        print(f'启动Flask服务器，视频源: {VIDEO_SOURCE['type']}')
+        print(f'RTSP URL: {VIDEO_SOURCE['rtsp_url']}')
+        
         app.run(host='0.0.0.0', port=5000, debug=False)
     except KeyboardInterrupt:
-        print("\n停止服务...")
+        print('用户中断程序')
     finally:
-        rclpy.shutdown()
-
-if __name__ == '__main__':
-    main()
+        # 关闭视频订阅器
+        video_subscriber.shutdown()

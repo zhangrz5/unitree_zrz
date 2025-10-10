@@ -1023,7 +1023,7 @@
         // 处理视频数据
         function handleVideoData(videoMsg) {
             if (!videoMsg) return;
-            
+
             let videoData;
             switch(currentVideoQuality) {
                 case '720p':
@@ -1038,11 +1038,11 @@
                 default:
                     videoData = videoMsg.video720p;
             }
-            
-            if (videoData && videoData.length > 0) {
-                // 检查是否有有效数据（不全为0）
-                const hasValidData = videoData.some(byte => byte !== 0);
-                if (hasValidData) {
+
+            // 支持 base64 字符串和数组两种格式
+            if (videoData) {
+                // Base64 字符串格式
+                if (typeof videoData === 'string' && videoData.length > 0) {
                     if (!isVideoConnected) {
                         isVideoConnected = true;
                         updateStatus();
@@ -1050,20 +1050,49 @@
                     renderVideoFrame(videoData);
                     updateFPS();
                 }
+                // 数组格式（兼容旧格式）
+                else if (Array.isArray(videoData) && videoData.length > 0) {
+                    // 检查是否有有效数据（不全为0）
+                    const hasValidData = videoData.some(byte => byte !== 0);
+                    if (hasValidData) {
+                        if (!isVideoConnected) {
+                            isVideoConnected = true;
+                            updateStatus();
+                        }
+                        renderVideoFrame(videoData);
+                        updateFPS();
+                    }
+                }
             }
         }
         
         // 渲染视频帧
         function renderVideoFrame(videoData) {
             try {
-                console.log('收到视频数据，长度:', videoData.length);
-                
+                // 检查是否为 base64 字符串格式
+                if (typeof videoData === 'string') {
+                    // Base64 格式，直接显示
+                    console.log('收到 base64 视频数据，长度:', videoData.length);
+                    const img = new Image();
+                    img.onload = function() {
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    };
+                    img.onerror = function() {
+                        console.error('base64 图像加载失败');
+                    };
+                    img.src = 'data:image/jpeg;base64,' + videoData;
+                    return;
+                }
+
+                // 数组格式（兼容旧格式）
+                console.log('收到视频数据数组，长度:', videoData.length);
+
                 // 检查数据是否为JPEG格式（以0xFF, 0xD8开头）
                 if (videoData.length < 2) {
                     console.error('视频数据太短');
                     return;
                 }
-                
+
                 // 创建Uint8Array
                 const uint8Array = new Uint8Array(videoData);
                 console.log('前几个字节:', Array.from(uint8Array.slice(0, 10)).map(b => '0x' + b.toString(16).padStart(2, '0')).join(' '));
